@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const TRTController = require('../controllers/trtController');
+const VentaController = require('../controllers/ventaController');
 const { verificarSesion, verificarRolAdminWeb } = require('../middleware/authMiddleware');
 
 // Rutas del módulo TRT (equivalentes a servlets)
@@ -25,5 +26,12 @@ router.post('/ventas', verificarSesion, TRTController.crearVenta);              
 router.put('/usuarios/:id', verificarRolAdminWeb, TRTController.actualizarUsuario); // PUT /trt/usuarios/:id (solo admin)
 router.delete('/usuarios/:id', verificarRolAdminWeb, TRTController.eliminarUsuario); // DELETE /trt/usuarios/:id (solo admin)
 router.delete('/ventas/:id', verificarRolAdminWeb, TRTController.eliminarVenta);   // DELETE /trt/ventas/:id (solo admin)
+
+// Rutas API REST para ventas
+router.get('/api/ventas', verificarSesion, VentaController.listarVentas);          // GET /api/ventas
+router.get('/api/ventas/:id', verificarSesion, VentaController.obtenerVentaPorId); // GET /api/ventas/:id
+router.post('/api/ventas', verificarSesion, VentaController.crearVenta);           // POST /api/ventas
+router.put('/api/ventas/:id', verificarRolAdminWeb, VentaController.actualizarVenta); // PUT /api/ventas/:id (solo admin)
+router.delete('/api/ventas/:id', verificarRolAdminWeb, VentaController.eliminarVenta); // DELETE /api/ventas/:id (solo admin)
 
 module.exports = router;

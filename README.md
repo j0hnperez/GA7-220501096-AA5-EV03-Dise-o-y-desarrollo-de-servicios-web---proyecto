@@ -13,14 +13,18 @@ src/
 ├── config/
 │   └── db.js          # Configuración de conexión a MySQL
 ├── controllers/
-│   ├── trtController.js      # Lógica de negocio para TRT
-│   └── usuarioController.js  # Lógica de negocio para usuarios
+│   ├── trtController.js      # Lógica de negocio para vistas TRT
+│   ├── usuarioController.js  # Lógica de negocio para usuarios
+│   └── ventaController.js    # Lógica de negocio para APIs de ventas
 ├── models/
 │   ├── usuarioModel.js      # Modelo de usuarios
-│   └── ventaModel.js        # Modelo de ventas
-└── routes/
-    ├── trtRoutes.js         # Rutas para el panel TRT
-    └── usuarioRoutes.js     # Rutas de API para usuarios
+│   └── ventaModelFixed.js   # Modelo de ventas
+├── routes/
+│   ├── trtRoutes.js         # Rutas para vistas y APIs TRT
+│   └── usuarioRoutes.js     # Rutas de API para usuarios
+└── middleware/
+    ├── authMiddleware.js    # Middleware de autenticación
+    └── methodOverride.js    # Soporte para PUT/DELETE
 ```
 
 ### Frontend (EJS + Tailwind CSS)
@@ -51,6 +55,28 @@ views/
 ### Base de Datos
 - **MySQL** - Sistema de gestión de base de datos relacional
 - **phpMyAdmin** - Interfaz de administración
+
+## 🔌 APIs REST
+
+El sistema incluye APIs RESTful para operaciones CRUD en usuarios y ventas.
+
+### APIs de Usuarios (`/api/usuarios`)
+- `POST /api/login` - Autenticación de usuarios
+- `POST /api/usuarios` - Crear usuario (admin)
+- `GET /api/usuarios` - Listar usuarios (admin)
+- `GET /api/usuarios/:id` - Obtener usuario por ID (admin)
+- `PUT /api/usuarios/:id` - Actualizar usuario (admin)
+- `DELETE /api/usuarios/:id` - Eliminar usuario (admin)
+- `GET /api/usuarios/email/:email` - Obtener usuario por email
+
+### APIs de Ventas (`/trt/api/ventas`)
+- `GET /trt/api/ventas` - Listar ventas (autenticado)
+- `GET /trt/api/ventas/:id` - Obtener venta por ID (autenticado)
+- `POST /trt/api/ventas` - Crear venta (autenticado)
+- `PUT /trt/api/ventas/:id` - Actualizar venta (admin)
+- `DELETE /trt/api/ventas/:id` - Eliminar venta (admin)
+
+**Características**: Respuestas JSON, autenticación requerida, validación de datos.
 
 ## 📊 Módulos Principales
 
@@ -117,20 +143,22 @@ CREATE TABLE venta (
 
 5. **Acceder al sistema**
    - URL: http://localhost:3000
+   - APIs disponibles en: http://localhost:3000/api/* y http://localhost:3000/trt/api/*
    - Usuario por defecto: admin@example.com / admin123
 
 ## 📝 Características Técnicas
 
 ### Seguridad
 - Autenticación con sesiones
-- Protección de rutas
+- Protección de rutas y APIs
 - Encriptación de contraseñas con bcrypt
-- Validación de entrada
+- Validación de entrada en APIs y formularios
 
 ### Rendimiento
 - Conexiones persistentes a MySQL
-- Consultas optimizadas
+- Consultas optimizadas en modelos y APIs
 - Caché de sesiones
+- Arquitectura RESTful para escalabilidad
 
 ### Usabilidad
 - Interfaz intuitiva

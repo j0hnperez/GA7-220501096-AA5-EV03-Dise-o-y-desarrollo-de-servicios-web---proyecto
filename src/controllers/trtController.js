@@ -155,29 +155,40 @@ const TRTController = {
         return res.redirect('/trt/ventas?error=Error al generar código de reserva');
       }
 
-      const nuevaVenta = {
-        reservationCode: siguienteCodigo, // Use auto-generated code
-        clientName: req.body.clientName,
-        saleAmount: parseFloat(req.body.saleAmount),
-        commission: parseFloat(req.body.saleAmount) * 0.3, // 30% de comisión
-        advisorName: req.body.advisorName,
-        advisorId: 1, // Por ahora usamos un ID fijo, luego podemos mejorarlo
-        saleDate: new Date().toISOString().split('T')[0] // YYYY-MM-DD format
-      };
-
-      // Validar que todos los campos requeridos estén presentes (excepto reservationCode)
-      if (!nuevaVenta.clientName || isNaN(nuevaVenta.saleAmount) || !nuevaVenta.advisorName) {
-        return res.redirect('/trt/ventas?error=Todos los campos son obligatorios');
-      }
-
-      // Guardar en la base de datos
-      VentaModel.crearVenta(nuevaVenta, (error, ventaCreada) => {
-        if (error) {
-          console.error('Error al crear venta:', error);
-          return res.redirect('/trt/ventas?error=Error al guardar la venta');
+      const advisorId = parseInt(req.body.advisorId);
+      
+      // Obtener el nombre del asesor por ID
+      UsuarioModel.obtenerUsuarioPorId(advisorId, (errorUsuario, usuarios) => {
+        if (errorUsuario || usuarios.length === 0) {
+          console.error('Error al obtener asesor:', errorUsuario);
+          return res.redirect('/trt/ventas?error=Asesor no encontrado');
         }
-        
-        res.redirect('/trt/ventas?success=Venta creada exitosamente con código ' + siguienteCodigo);
+
+        const asesor = usuarios[0];
+        const nuevaVenta = {
+          reservationCode: siguienteCodigo,
+          clientName: req.body.clientName,
+          saleAmount: parseFloat(req.body.saleAmount),
+          commission: parseFloat(req.body.saleAmount) * 0.3,
+          advisorName: asesor.nombre + ' ' + asesor.apellido,
+          advisorId: advisorId,
+          saleDate: new Date().toISOString().split('T')[0]
+        };
+
+        // Validar que todos los campos requeridos estén presentes
+        if (!nuevaVenta.clientName || isNaN(nuevaVenta.saleAmount) || !nuevaVenta.advisorName) {
+          return res.redirect('/trt/ventas?error=Todos los campos son obligatorios');
+        }
+
+        // Guardar en la base de datos
+        VentaModel.crearVenta(nuevaVenta, (error, ventaCreada) => {
+          if (error) {
+            console.error('Error al crear venta:', error);
+            return res.redirect('/trt/ventas?error=Error al guardar la venta');
+          }
+          
+          res.redirect('/trt/ventas?success=Venta creada exitosamente con código ' + siguienteCodigo);
+        });
       });
     });
   },

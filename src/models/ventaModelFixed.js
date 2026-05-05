@@ -94,6 +94,48 @@ const VentaModel = {
       }
       callback(null, result.affectedRows > 0);
     });
+  },
+
+  // Actualizar una venta
+  actualizarVenta: (id, datos, callback) => {
+    const fields = [];
+    const values = [];
+
+    if (datos.client_name !== undefined) {
+      fields.push('client_name = ?');
+      values.push(datos.client_name);
+    }
+    if (datos.sale_amount !== undefined) {
+      fields.push('sale_amount = ?');
+      values.push(datos.sale_amount);
+    }
+    if (datos.commission !== undefined) {
+      fields.push('commission = ?');
+      values.push(datos.commission);
+    }
+    if (datos.advisor_name !== undefined) {
+      fields.push('advisor_name = ?');
+      values.push(datos.advisor_name);
+    }
+    if (datos.sale_date !== undefined) {
+      fields.push('sale_date = ?');
+      values.push(datos.sale_date);
+    }
+
+    if (fields.length === 0) {
+      return callback(new Error('No hay campos para actualizar'), null);
+    }
+
+    const query = `UPDATE venta SET ${fields.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id_venta = ?`;
+    values.push(id);
+
+    db.query(query, values, (error, result) => {
+      if (error) {
+        console.error('Error al actualizar venta:', error);
+        return callback(error, null);
+      }
+      callback(null, result.affectedRows > 0);
+    });
   }
 };
 
